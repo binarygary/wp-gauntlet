@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/binarygary/wp-gauntlet/schemas/wp-gauntlet-evidence.schema.json",
+  "title": "WP Gauntlet v1 evidence envelope",
+  "type": "object",
+  "required": ["specification", "source_revision", "gauntlet", "profile", "started_at", "completed_at", "environment", "selection", "roles", "disabled_roles", "verdict", "verdict_reason", "aggregate_error"],
+  "properties": {
+    "specification": {"enum": ["wp-gauntlet/v1"]},
+    "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"},
+    "gauntlet": {
+      "type": "object",
+      "required": ["implementation", "version", "configuration_digest", "baseline_digest", "exceptions_digest"],
+      "properties": {
+        "implementation": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "configuration_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "baseline_digest": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"},
+        "exceptions_digest": {"type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "profile": {"enum": ["plugin", "theme", "child-theme", "wp-content"]},
+    "started_at": {"type": "string", "format": "date-time"},
+    "completed_at": {"type": "string", "format": "date-time"},
+    "environment": {
+      "type": "object",
+      "required": ["image_digest", "php", "wordpress"],
+      "properties": {
+        "image_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "php": {"type": "string", "minLength": 1},
+        "wordpress": {"type": "string", "minLength": 1},
+        "node": {"type": "string", "minLength": 1},
+        "database": {"type": "string", "minLength": 1},
+        "browser": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "selection": {
+      "type": "object",
+      "required": ["mode", "base_revision", "head_revision", "rules_digest", "changed_paths", "reason"],
+      "properties": {
+        "mode": {"enum": ["full", "scheduled", "release", "change-selected"]},
+        "base_revision": {"type": ["string", "null"], "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"},
+        "head_revision": {"type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"},
+        "rules_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "changed_paths": {"type": "array", "items": {"type": "string"}},
+        "reason": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "roles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "policy", "state", "tool", "duration_ms", "summary", "artifacts"],
+        "properties": {
+          "id": {"enum": ["environment", "conventions", "static", "unit", "integration", "architecture", "complexity", "acceptance", "visual", "accessibility", "security", "compatibility", "performance", "sensitivity"]},
+          "policy": {"enum": ["required", "conditional", "advisory"]},
+          "state": {"enum": ["passed", "failed", "error", "not_applicable", "advisory"]},
+          "tool": {"type": "string", "minLength": 1},
+          "duration_ms": {"type": "integer", "minimum": 0},
+          "summary": {"type": "object"},
+          "artifacts": {"type": "array", "items": {"type": "string"}},
+          "selection_reason": {"type": "string"},
+          "selection_inputs": {"type": "object", "minProperties": 1}
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {"properties": {"policy": {"const": "required"}}, "required": ["policy"]},
+            "then": {"properties": {"state": {"enum": ["passed", "failed", "error"]}}}
+          },
+          {
+            "if": {"properties": {"policy": {"const": "conditional"}}, "required": ["policy"]},
+            "then": {"properties": {"state": {"enum": ["passed", "failed", "error", "not_applicable"]}}}
+          },
+          {
+            "if": {"properties": {"policy": {"const": "advisory"}}, "required": ["policy"]},
+            "then": {"properties": {"state": {"enum": ["advisory", "error"]}}}
+          },
+          {
+            "if": {"properties": {"state": {"const": "not_applicable"}}, "required": ["state"]},
+            "then": {"required": ["selection_reason", "selection_inputs"], "properties": {"policy": {"const": "conditional"}, "selection_reason": {"type": "string", "minLength": 1}, "selection_inputs": {"type": "object", "minProperties": 1}}}
+          }
+        ]
+      }
+    },
+    "disabled_roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "reason"],
+        "properties": {
+          "id": {"enum": ["environment", "conventions", "static", "unit", "integration", "architecture", "complexity", "acceptance", "visual", "accessibility", "security", "compatibility", "performance", "sensitivity"]},
+          "reason": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    },
+    "verdict": {"enum": ["passed", "failed", "error"]},
+    "verdict_reason": {"type": "string", "minLength": 1},
+    "aggregate_error": {
+      "type": ["object", "null"],
+      "required": ["category", "message"],
+      "properties": {
+        "category": {"enum": ["configuration", "environment", "evidence", "role"]},
+        "message": {"type": "string", "minLength": 1},
+        "role_id": {"enum": ["environment", "conventions", "static", "unit", "integration", "architecture", "complexity", "acceptance", "visual", "accessibility", "security", "compatibility", "performance", "sensitivity"]}
+      },
+      "additionalProperties": false
+    },
+    "extensions": {"type": "object"}
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": ["selection"],
+        "properties": {
+          "selection": {
+            "type": "object",
+            "required": ["mode"],
+            "properties": {"mode": {"const": "change-selected"}}
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "selection": {
+            "properties": {
+              "base_revision": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"verdict": {"const": "error"}}, "required": ["verdict"]},
+      "then": {"properties": {"aggregate_error": {"type": "object"}}},
+      "else": {"properties": {"aggregate_error": {"type": "null"}}}
+    }
+  ]
+}

@@ -30,6 +30,8 @@ Do not create a new inspection role merely because a tool has a feature.
 
 - Write for a WordPress engineer arriving without prior conversation context.
 - Prefer durable behaviors and invariants over version-specific tutorials.
-- Use exact policy language: required, conditional, advisory, pass, and fail.
+- Use exact policy and result language: required, conditional, advisory, disabled, passed, failed, error, and `not_applicable`.
 - Keep examples small and label suggested defaults as starting points.
 - Link to primary project documentation.
+
+Until the planned PHP validator is available, review changes to the evidence schema and conformance fixtures together. A schema change must include a representative valid envelope and a targeted rejection case when it adds or changes a constraint.

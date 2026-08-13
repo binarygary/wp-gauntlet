@@ -40,6 +40,8 @@ A repository adopting WP Gauntlet must declare:
 
 The declaration should be machine-readable when an automated runner exists. Until a configuration format is standardized, an implementation-specific configuration is conforming if it preserves this information.
 
+A profile supplies the minimum policy for each role. A repository may strengthen that policy, such as changing `conditional` to `required`, but must not classify a profile-required role as `advisory` or `disabled` and claim conformance. Every conditional role must declare a deterministic trigger before execution.
+
 ## Role selection
 
 Every role must be classified as one of:
@@ -78,6 +80,8 @@ Advisory findings do not fail the aggregate verdict, but advisory tools that cra
 
 The process exit status must be zero only for a passing aggregate verdict. All failed, erroneous, or invalid gauntlets must return non-zero.
 
+The aggregate verdict is `passed`, `failed`, or `error`. A required or triggered conditional policy violation produces `failed`. A tool error, invalid configuration, invalid evidence envelope, or environment validation failure produces `error`, including an error from an advisory role. Advisory findings that were produced successfully do not change a passing aggregate verdict.
+
 ## Required evidence envelope
 
 Every run must retain or emit an evidence envelope containing at least:
@@ -86,6 +90,13 @@ Every run must retain or emit an evidence envelope containing at least:
 {
   "specification": "wp-gauntlet/v1",
   "source_revision": "immutable revision",
+  "gauntlet": {
+    "implementation": "runner identity",
+    "version": "runner version",
+    "configuration_digest": "sha256 digest",
+    "baseline_digest": "sha256 digest or null",
+    "exceptions_digest": "sha256 digest or null"
+  },
   "profile": "plugin",
   "started_at": "timestamp",
   "completed_at": "timestamp",
@@ -95,6 +106,10 @@ Every run must retain or emit an evidence envelope containing at least:
     "wordpress": "declared version"
   },
   "selection": {
+    "mode": "full",
+    "base_revision": null,
+    "head_revision": "immutable revision",
+    "rules_digest": "sha256 digest",
     "changed_paths": [],
     "reason": "full, scheduled, release, or change-selected run"
   },
@@ -109,11 +124,16 @@ Every run must retain or emit an evidence envelope containing at least:
       "artifacts": []
     }
   ],
-  "verdict": "passed"
+  "disabled_roles": [],
+  "verdict": "passed",
+  "verdict_reason": "all gating roles passed",
+  "aggregate_error": null
 }
 ```
 
-Implementations may add fields. They must not redefine the meaning of required fields or terminal states.
+Implementations may add implementation-specific fields inside an optional top-level `extensions` object. They must not redefine the meaning of required fields or terminal states.
+
+The normative machine-readable contract is the repository's WP evidence JSON Schema together with the semantic rules in this specification. Conformance fixtures demonstrate accepted and rejected envelopes and are inputs to the planned PHP validator. Every stable role identifier must appear exactly once in either `roles` or `disabled_roles`; a disabled role records its reason. A `not_applicable` result must include `selection_reason`. Git revisions use a full 40- or 64-character lowercase hexadecimal object ID. A change-selected run must identify immutable base and head revisions; a full run may set `base_revision` to `null`. An `error` verdict must include a categorized `aggregate_error`; other verdicts set it to `null`. Configuration, selection rules, baselines, and exceptions must be content-addressed so another runner can reconstruct the policy that produced the verdict.
 
 ## Inspection requirements
 

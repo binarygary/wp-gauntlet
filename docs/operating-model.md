@@ -30,7 +30,7 @@ The gauntlet is ordered from fast, deterministic feedback to slower, environment
 4. WordPress integration behavior.
 5. Complexity, size, security, and compatibility policies.
 6. Browser acceptance, accessibility, and visual regression.
-7. Optional performance and mutation analysis.
+7. Performance budgets and test-sensitivity analysis according to profile policy.
 
 Fast failures should stop work early. Independent expensive inspections should run in parallel when capacity permits.
 
@@ -41,6 +41,7 @@ Not every role applies equally to every repository.
 - **Required** inspections fail the gauntlet for every change in scope.
 - **Conditional** inspections run when affected paths or capabilities change.
 - **Advisory** inspections report debt while a repository is adopting a stricter policy.
+- **Disabled** inspections do not run and record why they do not apply.
 
 Conditional does not mean optional. It means the trigger is defined by risk. A CSS change may require visual regression but not a database migration cycle. A REST endpoint change may require integration and security checks but no screenshot update.
 
@@ -48,7 +49,7 @@ Conditional does not mean optional. It means the trigger is defined by risk. A C
 
 The gauntlet should emit a concise verdict and retain deeper evidence:
 
-- a summary of roles that passed, failed, or were not applicable;
+- a summary of roles that passed, failed, errored, were `not_applicable`, or were advisory;
 - test and assertion counts;
 - coverage and mutation scores when enabled;
 - budget violations with current and allowed values;
