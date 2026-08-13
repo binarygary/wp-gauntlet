@@ -1,0 +1,55 @@
+{
+  "specification": "wp-gauntlet/v1",
+  "source_revision": "0123456789abcdef0123456789abcdef01234567",
+  "gauntlet": {
+    "implementation": "example/wp-gauntlet-runner",
+    "version": "1.0.0",
+    "configuration_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "baseline_digest": null,
+    "exceptions_digest": null
+  },
+  "profile": "plugin",
+  "started_at": "2026-08-13T13:00:00Z",
+  "completed_at": "2026-08-13T13:00:01Z",
+  "environment": {
+    "image_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "php": "8.3.10",
+    "wordpress": "6.9.1"
+  },
+  "selection": {
+    "mode": "full",
+    "base_revision": null,
+    "head_revision": "0123456789abcdef0123456789abcdef01234567",
+    "rules_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "changed_paths": [],
+    "reason": "full repository run"
+  },
+  "roles": [
+    {"id": "environment", "policy": "required", "state": "passed", "tool": "docker 27", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "conventions", "policy": "required", "state": "passed", "tool": "phpcs 3", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {
+      "id": "static",
+      "policy": "required",
+      "state": "passed",
+      "tool": "phpstan 2.1.0",
+      "duration_ms": 1000,
+      "summary": {"violations": 0},
+      "artifacts": []
+    },
+    {"id": "unit", "policy": "conditional", "state": "not_applicable", "selection_reason": "repository owns no isolated logic", "selection_inputs": {"owned_capabilities": []}, "tool": "phpunit 11", "duration_ms": 0, "summary": {}, "artifacts": []},
+    {"id": "integration", "policy": "required", "state": "passed", "tool": "phpunit 11", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "architecture", "policy": "conditional", "state": "passed", "tool": "deptrac 2", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "complexity", "policy": "required", "state": "passed", "tool": "phpmd 2", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "acceptance", "policy": "conditional", "state": "passed", "tool": "playwright 1", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "visual", "policy": "conditional", "state": "passed", "tool": "playwright 1", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "accessibility", "policy": "conditional", "state": "passed", "tool": "axe-core 4", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "security", "policy": "required", "state": "passed", "tool": "gitleaks 8", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "compatibility", "policy": "required", "state": "passed", "tool": "wp-env 10", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "performance", "policy": "conditional", "state": "passed", "tool": "lighthouse 12", "duration_ms": 10, "summary": {}, "artifacts": []},
+    {"id": "sensitivity", "policy": "advisory", "state": "advisory", "tool": "infection 0.30", "duration_ms": 10, "summary": {}, "artifacts": []}
+  ],
+  "disabled_roles": [],
+  "verdict": "passed",
+  "verdict_reason": "all gating roles passed",
+  "aggregate_error": null
+}

@@ -4,12 +4,12 @@
 
 A theme owns presentation across WordPress content states, templates, responsive layouts, assets, accessibility, and frequently editor behavior. Visual and browser evidence are therefore core rather than optional.
 
-## Required core
+## Core policy
 
 - reproducible environment with deterministic fixtures;
 - PHP, JavaScript, CSS, and template conventions;
 - static analysis for theme PHP;
-- unit tests for reusable transformations and JavaScript logic;
+- conditional unit tests when the theme owns reusable transformations or JavaScript logic;
 - WordPress integration for registration, theme support, queries, blocks, and template behavior;
 - complexity and size budgets;
 - acceptance flows for navigation, search, forms, and owned interactions;

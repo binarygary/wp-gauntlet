@@ -1,0 +1,16 @@
+[
+  {"name": "missing selection rules identity", "operation": "delete", "path": ["selection", "rules_digest"], "expected": "'rules_digest' is a required property"},
+  {"name": "change selection without base revision", "operation": "set", "path": ["selection", "mode"], "value": "change-selected", "after": {"operation": "set", "path": ["selection", "base_revision"], "value": null}, "expected": "None is not of type 'string'"},
+  {"name": "not applicable without reason", "operation": "delete", "role_id": "unit", "path": ["selection_reason"], "expected": "'selection_reason' is a required property"},
+  {"name": "not applicable without trigger inputs", "operation": "delete", "role_id": "unit", "path": ["selection_inputs"], "expected": "'selection_inputs' is a required property"},
+  {"name": "passed verdict with failed role", "operation": "set", "role_id": "static", "path": ["state"], "value": "failed", "expected": "passed verdict contains a failed or error role"},
+  {"name": "missing stable role", "operation": "remove_role", "role_id": "environment", "path": [], "expected": "role coverage mismatch"},
+  {"name": "duplicate stable role", "operation": "duplicate_role", "role_id": "environment", "path": [], "expected": "role identifiers must be unique"},
+  {"name": "weakened required profile policy", "operation": "set", "role_id": "environment", "path": ["policy"], "value": "conditional", "expected": "weakens profile minimum"},
+  {"name": "error verdict without cause", "operation": "set", "path": ["verdict"], "value": "error", "expected": "None is not of type 'object'"},
+  {"name": "environment error attributed to static role", "operation": "set", "role_id": "static", "path": ["state"], "value": "error", "after": [{"operation": "set", "path": ["verdict"], "value": "error"}, {"operation": "set", "path": ["aggregate_error"], "value": {"category": "environment", "message": "environment failed", "role_id": "static"}}], "expected": "environment aggregate_error must identify the environment role"},
+  {"name": "completion before start", "operation": "set", "path": ["completed_at"], "value": "2026-08-13T12:59:59Z", "expected": "completed_at must not precede started_at"},
+  {"name": "source and selected head differ", "operation": "set", "path": ["selection", "head_revision"], "value": "fedcba9876543210fedcba9876543210fedcba98", "expected": "source_revision must equal selection.head_revision"},
+  {"name": "failed verdict without failed role", "operation": "set", "path": ["verdict"], "value": "failed", "expected": "failed verdict must contain a failed role"},
+  {"name": "errored role with passed verdict", "operation": "set", "role_id": "static", "path": ["state"], "value": "error", "expected": "passed verdict contains a failed or error role"}
+]

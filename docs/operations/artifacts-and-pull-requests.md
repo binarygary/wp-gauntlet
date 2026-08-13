@@ -8,11 +8,11 @@ Useful summary fields include:
 
 - gauntlet version and environment digest;
 - source revision;
-- roles passed, failed, skipped, or advisory;
+- roles passed, failed, errored, `not_applicable`, or advisory;
 - test/assertion counts and duration;
 - coverage and mutation scores;
 - budget values and limits;
-- the reason any conditional role was skipped;
+- the trigger inputs and reason any conditional role was `not_applicable`;
 - links to retained artifacts.
 
 ## What belongs in artifacts

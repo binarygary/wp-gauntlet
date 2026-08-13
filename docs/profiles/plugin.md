@@ -4,12 +4,12 @@
 
 A plugin may own PHP services, hooks, REST endpoints, database schema, cron, WP-CLI commands, blocks, admin screens, public UI, or a distributable archive. Select inspections by capability rather than assuming every plugin is alike.
 
-## Required core
+## Core policy
 
 - reproducible environment;
 - PHP formatting and WordPress conventions;
 - PHPStan with WordPress modeling;
-- unit tests for isolated logic;
+- conditional unit tests when the plugin owns isolated PHP or JavaScript logic;
 - WordPress integration tests for hooks, APIs, persistence, lifecycle, and permissions;
 - complexity and size budgets;
 - dependency, secret, and WordPress security checks;

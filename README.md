@@ -20,6 +20,8 @@ Tools are replaceable. Roles are the contract.
 5. Set initial [budgets and baselines](docs/operations/budgets-and-baselines.md).
 6. Run the same gauntlet [locally](docs/operations/local-docker.md) and in [CI](docs/operations/ci-and-self-hosted-runners.md).
 
+The [WP evidence schema](schemas/wp-gauntlet-evidence.schema.json) and [conformance fixtures](fixtures/README.md) define the machine-readable contract for a future implementation. A PHP CLI and CI workflow that execute this contract are planned follow-up work.
+
 ## Inspection roles
 
 | Role | Question it answers |
@@ -47,3 +49,5 @@ Tools are replaceable. Roles are the contract.
 - It does not replace threat modeling, exploratory testing, or human product judgment.
 
 The intended future runner is described in [the orchestration decision](docs/decisions/0001-orchestration-boundary.md).
+
+WP Gauntlet is available under the [MIT License](LICENSE).
